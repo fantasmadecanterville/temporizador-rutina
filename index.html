@@ -1,4 +1,4 @@
-# Temporizador HIIT PWA (Single-File + Archivos PWA)
+# Temporizador HIIT PWA (Producción GitHub Pages)
 
 <!DOCTYPE html>
 <html lang="es">
@@ -11,11 +11,9 @@
   <meta name="apple-mobile-web-app-title" content="HIIT Pro" />
   <title>HIIT Timer Pro — PWA</title>
 
-  <!-- Enlace al manifest.json (descomentar al subir a GitHub Pages junto con los archivos PWA) -->
+  <!-- Enlace directo al manifest.json para GitHub Pages -->
   <link rel="manifest" href="./manifest.json" />
-
-  <!-- Manifest dinámico en línea para permitir prueba inmediata en modo Vista Previa -->
-  <link id="dynamic-manifest" rel="manifest" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23ef4444'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='280' fill='white'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E" />
 
   <style>
     /* ==========================================================================
@@ -120,6 +118,7 @@
       display: flex;
       align-items: center;
       gap: 0.5rem;
+      flex-wrap: wrap;
     }
 
     .badge {
@@ -142,7 +141,7 @@
 
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       background: var(--bg-surface);
       padding: 0.3rem;
       border-radius: var(--radius-md);
@@ -520,7 +519,7 @@
     }
 
     /* ==========================================================================
-       7. TOAST & PWA FILES VIEW
+       7. TOAST NOTIFICATIONS
        ========================================================================== */
     .toast {
       position: fixed;
@@ -545,17 +544,6 @@
       transform: translateX(-50%) translateY(0);
       opacity: 1;
     }
-
-    pre.code-box {
-      background: #05080f;
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 1rem;
-      overflow-x: auto;
-      font-size: 0.8rem;
-      color: #cbd5e1;
-      margin-top: 0.5rem;
-    }
   </style>
 </head>
 <body>
@@ -571,6 +559,9 @@
       </div>
 
       <div class="status-badges">
+        <button id="btn-install-app" class="btn btn-primary btn-sm" style="display: none;">
+          📲 Instalar App
+        </button>
         <span id="wakelock-badge" class="badge" title="Mantiene la pantalla encendida durante el entrenamiento">
           💤 Pantalla normal
         </span>
@@ -584,7 +575,6 @@
     <nav class="tabs" role="tablist">
       <button class="tab-btn active" data-tab="view-timer" role="tab">⏱️ Temporizador</button>
       <button class="tab-btn" data-tab="view-builder" role="tab">🛠️ Rutina & Editor</button>
-      <button class="tab-btn" data-tab="view-pwa" role="tab">📲 Archivos PWA</button>
     </nav>
 
     <!-- ======================================================================
@@ -701,83 +691,6 @@
         <div id="rounds-list" class="rounds-list"></div>
       </div>
     </section>
-
-    <!-- ======================================================================
-         VISTA 3: GUÍA Y ARCHIVOS PWA PARA GITHUB PAGES
-         ====================================================================== -->
-    <section id="view-pwa" class="view-section">
-      <div class="card">
-        <div class="card-title">
-          <span>Despliegue en GitHub Pages (Offline & Instalable)</span>
-        </div>
-        <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
-          Para instalar esta PWA en Windows, Android o iOS desde GitHub Pages, guarda este archivo como
-          <code>index.html</code>, descomenta la línea <code>&lt;link rel="manifest" href="./manifest.json" /&gt;</code>
-          en el <code>&lt;head&gt;</code> y sube junto a él estos dos archivos en la misma carpeta:
-        </p>
-
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
-          <strong>manifest.json</strong>
-          <button class="btn btn-secondary btn-sm" onclick="copyCodeBlock('code-manifest')">📋 Copiar</button>
-        </div>
-        <pre id="code-manifest" class="code-box">{
-  "name": "HIIT Timer Pro",
-  "short_name": "HIIT Pro",
-  "description": "Temporizador de intervalos HIIT personalizable con soporte offline.",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#090d16",
-  "theme_color": "#0f172a",
-  "icons": [
-    {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23ef4444'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='280' fill='white'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E",
-      "sizes": "192x192 512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
-  ]
-}</pre>
-
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.25rem;">
-          <strong>service-worker.js</strong>
-          <button class="btn btn-secondary btn-sm" onclick="copyCodeBlock('code-sw')">📋 Copiar</button>
-        </div>
-        <pre id="code-sw" class="code-box">const CACHE_NAME = 'hiit-timer-pwa-v1';
-const ASSETS_TO_CACHE = [
-  './',
-  './index.html',
-  './manifest.json'
-];
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE))
-  );
-  self.skipWaiting();
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      )
-    )
-  );
-  self.clients.claim();
-});
-
-self.addEventListener('fetch', (event) => {
-  event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      return cachedResponse || fetch(event.request);
-    })
-  );
-});</pre>
-      </div>
-    </section>
   </div>
 
   <!-- Toast de notificaciones -->
@@ -891,7 +804,6 @@ self.addEventListener('fetch', (event) => {
         }
       }
 
-      // Reactivar Wake Lock si el usuario vuelve a la pestaña con el timer corriendo
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && TimerEngine.isRunning()) {
           request();
@@ -909,11 +821,10 @@ self.addEventListener('fetch', (event) => {
     const RoutineStore = (() => {
       const STORAGE_KEY = 'hiit_pro_routines_v1';
 
-      // Estado actual en memoria
       let state = {
         name: 'Rutina HIIT Estándar',
         prepSeconds: 10,
-        rounds: [] // Array de objetos independientes: { id, setNumber, roundInSet, name, workSeconds, restSeconds }
+        rounds: []
       };
 
       function createId() {
@@ -927,8 +838,6 @@ self.addEventListener('fetch', (event) => {
             const isLastExerciseOfSet = e === exercisesPerSet;
             const isVeryLastRound = s === sets && isLastExerciseOfSet;
 
-            // El descanso de la última ronda de una serie usa el descanso entre series
-            // (o 0 si es el final absoluto del entrenamiento)
             let calculatedRest = rest;
             if (isVeryLastRound) {
               calculatedRest = 0;
@@ -984,7 +893,6 @@ self.addEventListener('fetch', (event) => {
         return true;
       }
 
-      // Persistencia en localStorage
       function getAllSaved() {
         try {
           return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
@@ -1041,7 +949,6 @@ self.addEventListener('fetch', (event) => {
      * ============================================================================
      */
     const TimerEngine = (() => {
-      // Fases posibles: 'IDLE' | 'PREP' | 'WORK' | 'REST' | 'DONE'
       let phase = 'IDLE';
       let currentRoundIndex = 0;
       let phaseDuration = 0;
@@ -1259,7 +1166,7 @@ self.addEventListener('fetch', (event) => {
      * ============================================================================
      */
     const UIController = (() => {
-      const RING_CIRCUMFERENCE = 2 * Math.PI * 52; // 326.72
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 52;
 
       const els = {
         hero: document.getElementById('timer-hero'),
@@ -1323,12 +1230,10 @@ self.addEventListener('fetch', (event) => {
         els.statTotal.textContent = TimerEngine.formatTime(snap.totalSeconds);
         els.statRemaining.textContent = TimerEngine.formatTime(snap.remainingTotalSeconds);
 
-        // Actualizar progreso circular SVG
         const ratio = snap.phaseDuration > 0 ? (snap.remainingSeconds / snap.phaseDuration) : 1;
         const offset = RING_CIRCUMFERENCE * (1 - Math.max(0, Math.min(1, ratio)));
         els.ringProgress.style.strokeDashoffset = offset;
 
-        // Botón Iniciar / Pausar
         if (snap.running) {
           els.btnStartPause.innerHTML = '⏸️ Pausar';
           els.btnStartPause.className = 'btn btn-primary';
@@ -1410,17 +1315,6 @@ self.addEventListener('fetch', (event) => {
       toast._timer = setTimeout(() => toast.classList.remove('show'), 2600);
     }
 
-    function copyCodeBlock(elementId) {
-      const text = document.getElementById(elementId).textContent;
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
-      showToast('📋 Código copiado al portapapeles');
-    }
-
     // Navegación por pestañas
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1456,13 +1350,11 @@ self.addEventListener('fetch', (event) => {
       showToast('⚡ Rutina generada desde plantilla');
     });
 
-    // Sincronizar cambio de preparación inicial directamente
     document.getElementById('tpl-prep').addEventListener('change', (e) => {
       RoutineStore.setPrep(e.target.value);
       TimerEngine.reset();
     });
 
-    // Edición en vivo de rondas individuales (delegación de eventos)
     document.getElementById('rounds-list').addEventListener('input', (e) => {
       const { id, field } = e.target.dataset;
       if (!id || !field) return;
@@ -1525,18 +1417,31 @@ self.addEventListener('fetch', (event) => {
       }
     });
 
-    // Configuración PWA: Manifest dinámico + registro de Service Worker
-    (function initPWA() {
-      const manifestCode = document.getElementById('code-manifest').textContent;
-      const blob = new Blob([manifestCode], { type: 'application/manifest+json' });
-      document.getElementById('dynamic-manifest').setAttribute('href', URL.createObjectURL(blob));
+    // Registro de Service Worker y botón de instalación PWA
+    let deferredInstallPrompt = null;
+    const btnInstall = document.getElementById('btn-install-app');
 
-      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-        navigator.serviceWorker.register('./service-worker.js').catch(() => {
-          // Silencioso en entornos sin archivo service-worker.js físico
-        });
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      btnInstall.style.display = 'inline-flex';
+    });
+
+    btnInstall.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        btnInstall.style.display = 'none';
       }
-    })();
+      deferredInstallPrompt = null;
+    });
+
+    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./service-worker.js').catch((err) => {
+        console.warn('Error registrando Service Worker:', err);
+      });
+    }
 
     // Inicialización al cargar la página
     window.addEventListener('DOMContentLoaded', () => {
