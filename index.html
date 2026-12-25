@@ -1,3 +1,5 @@
+# Temporizador HIIT PWA (Con Calendario e Historial)
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -139,7 +141,7 @@
 
     .tabs {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       background: var(--bg-surface);
       padding: 0.3rem;
       border-radius: var(--radius-md);
@@ -151,8 +153,8 @@
       border: none;
       color: var(--text-secondary);
       font-weight: 600;
-      font-size: 0.9rem;
-      padding: 0.65rem 0.5rem;
+      font-size: 0.88rem;
+      padding: 0.65rem 0.4rem;
       border-radius: var(--radius-sm);
       cursor: pointer;
       transition: var(--transition-fast);
@@ -199,6 +201,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.5rem;
+      flex-wrap: wrap;
     }
 
     .grid-form {
@@ -334,7 +337,6 @@
       margin-bottom: 1.25rem;
     }
 
-    /* Circular SVG Progress Ring */
     .ring-wrapper {
       position: relative;
       width: min(260px, 68vw);
@@ -474,11 +476,6 @@
       border-radius: var(--radius-md);
     }
 
-    .round-row.active-round {
-      border-color: var(--phase-work);
-      background: rgba(239, 68, 68, 0.08);
-    }
-
     .round-badge {
       font-size: 0.75rem;
       font-weight: 700;
@@ -517,7 +514,156 @@
     }
 
     /* ==========================================================================
-       7. TOAST NOTIFICATIONS
+       7. CALENDAR & WORKOUT HISTORY VIEW
+       ========================================================================== */
+    .history-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+    }
+
+    .summary-kpi {
+      background: var(--bg-app);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 0.75rem;
+      text-align: center;
+    }
+
+    .summary-kpi span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.25rem;
+    }
+
+    .summary-kpi strong {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .calendar-month-label {
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+
+    .calendar-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.35rem;
+    }
+
+    .cal-day {
+      aspect-ratio: 1 / 1;
+      min-height: 42px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-app);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      position: relative;
+      transition: var(--transition-fast);
+    }
+
+    .cal-day.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+
+    .cal-day:not(.empty):hover {
+      border-color: var(--phase-idle);
+      color: var(--text-primary);
+    }
+
+    .cal-day.today {
+      border-color: var(--phase-prep);
+      color: var(--text-primary);
+    }
+
+    .cal-day.has-workout {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .cal-day.selected {
+      outline: 2px solid var(--phase-idle);
+      outline-offset: 1px;
+      color: #fff;
+    }
+
+    .cal-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+      margin-top: 3px;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .log-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: var(--bg-app);
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--phase-rest);
+      padding: 0.75rem 0.9rem;
+      border-radius: var(--radius-md);
+    }
+
+    .log-info h4 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 0.15rem;
+    }
+
+    .log-meta {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 1.5rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    /* ==========================================================================
+       8. TOAST NOTIFICATIONS
        ========================================================================== */
     .toast {
       position: fixed;
@@ -573,6 +719,7 @@
     <nav class="tabs" role="tablist">
       <button class="tab-btn active" data-tab="view-timer" role="tab">⏱️ Temporizador</button>
       <button class="tab-btn" data-tab="view-builder" role="tab">🛠️ Rutina & Editor</button>
+      <button class="tab-btn" data-tab="view-history" role="tab">📅 Calendario</button>
     </nav>
 
     <!-- ======================================================================
@@ -623,7 +770,6 @@
          VISTA 2: GENERADOR POR PLANTILLA, EDITOR DE RONDAS Y LOCALSTORAGE
          ====================================================================== -->
     <section id="view-builder" class="view-section">
-      <!-- Generador por plantilla -->
       <div class="card">
         <div class="card-title">
           <span>1. Generador por Plantilla</span>
@@ -657,7 +803,6 @@
         </div>
       </div>
 
-      <!-- Almacenamiento Local (localStorage) -->
       <div class="card">
         <div class="card-title">
           <span>2. Guardar y Cargar Rutinas (Local)</span>
@@ -680,13 +825,65 @@
         </div>
       </div>
 
-      <!-- Estructura de datos editable -->
       <div class="card">
         <div class="card-title">
           <span>3. Rondas Editables (<span id="rounds-count-badge">0</span>)</span>
           <button id="btn-add-round" class="btn btn-secondary btn-sm">➕ Añadir Ronda</button>
         </div>
         <div id="rounds-list" class="rounds-list"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VISTA 3: CALENDARIO E HISTORIAL DE ENTRENAMIENTOS COMPLETADOS
+         ====================================================================== -->
+    <section id="view-history" class="view-section">
+      <!-- Resumen de estadísticas -->
+      <div class="history-summary-grid">
+        <div class="summary-kpi">
+          <span>Sesiones Totales</span>
+          <strong id="kpi-total-sessions">0</strong>
+        </div>
+        <div class="summary-kpi">
+          <span>Días Activos (Mes)</span>
+          <strong id="kpi-month-days">0</strong>
+        </div>
+        <div class="summary-kpi">
+          <span>Tiempo Total</span>
+          <strong id="kpi-total-minutes">0 min</strong>
+        </div>
+      </div>
+
+      <!-- Calendario mensual -->
+      <div class="card">
+        <div class="calendar-header">
+          <button id="btn-prev-month" class="btn btn-secondary btn-sm" aria-label="Mes anterior">◀</button>
+          <span id="calendar-month-label" class="calendar-month-label">Diciembre 2026</span>
+          <button id="btn-next-month" class="btn btn-secondary btn-sm" aria-label="Mes siguiente">▶</button>
+        </div>
+
+        <div class="calendar-weekdays">
+          <div>Lun</div>
+          <div>Mar</div>
+          <div>Mié</div>
+          <div>Jue</div>
+          <div>Vie</div>
+          <div>Sáb</div>
+          <div>Dom</div>
+        </div>
+
+        <div id="calendar-grid" class="calendar-grid"></div>
+      </div>
+
+      <!-- Detalle del día seleccionado -->
+      <div class="card">
+        <div class="card-title">
+          <span id="selected-date-title">Entrenamientos del día</span>
+          <button id="btn-log-manual" class="btn btn-secondary btn-sm" title="Registrar manualmente la rutina actual en este día">
+            ✅ Registrar hoy
+          </button>
+        </div>
+        <div id="day-logs-list" class="log-list"></div>
       </div>
     </section>
   </div>
@@ -740,15 +937,15 @@
       return {
         unlock: ensureContext,
         countdownBeep() {
-          playTone(587.33, 0.12, 'triangle', 0.3); // D5
+          playTone(587.33, 0.12, 'triangle', 0.3);
         },
         workStart() {
           playTone(880, 0.16, 'sawtooth', 0.35, 0);
-          playTone(1174.66, 0.28, 'sine', 0.4, 0.14); // A5 -> D6
+          playTone(1174.66, 0.28, 'sine', 0.4, 0.14);
         },
         restStart() {
           playTone(523.25, 0.18, 'sine', 0.35, 0);
-          playTone(392.00, 0.28, 'sine', 0.35, 0.16); // C5 -> G4
+          playTone(392.00, 0.28, 'sine', 0.35, 0.16);
         },
         workoutComplete() {
           playTone(523.25, 0.15, 'triangle', 0.35, 0);
@@ -930,6 +1127,7 @@
       return {
         getState: () => state,
         setPrep: (val) => { state.prepSeconds = Math.max(0, parseInt(val, 10) || 0); },
+        setName: (val) => { state.name = val.trim() || 'Rutina HIIT'; },
         generateFromTemplate,
         updateRound,
         addCustomRound,
@@ -943,7 +1141,77 @@
 
     /**
      * ============================================================================
-     * MÓDULO 4: MOTOR DE EJECUCIÓN DEL TEMPORIZADOR (ALTA PRECISIÓN)
+     * MÓDULO 4: HISTORIAL DE ENTRENAMIENTOS COMPLETADOS (LOCALSTORAGE)
+     * ============================================================================
+     */
+    const HistoryStore = (() => {
+      const HISTORY_KEY = 'hiit_pro_history_v1';
+
+      function getTodayKey(dateObj = new Date()) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function getAllLogs() {
+        try {
+          return JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveAllLogs(logs) {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(logs));
+      }
+
+      function logCompletedWorkout(customDateKey = null) {
+        const currentInputName = document.getElementById('routine-name')?.value?.trim();
+        const state = RoutineStore.getState();
+        const routineName = currentInputName || state.name || 'Rutina HIIT';
+        const totalDurationSeconds = TimerEngine.getSnapshot().totalSeconds;
+
+        const now = new Date();
+        const dateKey = customDateKey || getTodayKey(now);
+        const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        const entry = {
+          id: Date.now().toString(36) + Math.random().toString(36).substring(2, 6),
+          dateKey,
+          time: timeStr,
+          routineName,
+          roundsCount: state.rounds.length,
+          durationSeconds: totalDurationSeconds
+        };
+
+        const logs = getAllLogs();
+        logs.unshift(entry);
+        saveAllLogs(logs);
+        return entry;
+      }
+
+      function deleteLog(id) {
+        const logs = getAllLogs().filter(item => item.id !== id);
+        saveAllLogs(logs);
+      }
+
+      function getLogsByDate(dateKey) {
+        return getAllLogs().filter(item => item.dateKey === dateKey);
+      }
+
+      return {
+        getTodayKey,
+        getAllLogs,
+        logCompletedWorkout,
+        deleteLog,
+        getLogsByDate
+      };
+    })();
+
+    /**
+     * ============================================================================
+     * MÓDULO 5: MOTOR DE EJECUCIÓN DEL TEMPORIZADOR (ALTA PRECISIÓN)
      * ============================================================================
      */
     const TimerEngine = (() => {
@@ -1044,6 +1312,12 @@
         phaseDuration = 1;
         SoundEngine.workoutComplete();
         WakeLockManager.release();
+
+        // Guardar automáticamente en el historial del calendario
+        const entry = HistoryStore.logCompletedWorkout();
+        CalendarUI.refresh();
+        showToast(`🏆 ¡Guardado en tu calendario (${entry.routineName})!`);
+
         UIController.renderTimer();
       }
 
@@ -1160,14 +1434,13 @@
 
     /**
      * ============================================================================
-     * MÓDULO 5: CONTROLADOR DE INTERFAZ (DOM RENDERING & EVENTOS)
+     * MÓDULO 6: CONTROLADOR DE INTERFAZ (TIMER & EDITOR)
      * ============================================================================
      */
     const UIController = (() => {
       const RING_CIRCUMFERENCE = 2 * Math.PI * 52;
 
       const els = {
-        hero: document.getElementById('timer-hero'),
         phaseLabel: document.getElementById('phase-label'),
         exerciseTitle: document.getElementById('exercise-title'),
         nextHint: document.getElementById('next-exercise-hint'),
@@ -1219,7 +1492,7 @@
           els.nextHint.textContent = nextRound ? `Siguiente: ${nextRound.name}` : 'Finalizando...';
         } else if (snap.phase === 'DONE') {
           els.exerciseTitle.textContent = '¡Entrenamiento Terminado!';
-          els.nextHint.textContent = 'Excelente trabajo';
+          els.nextHint.textContent = 'Registrado en tu calendario';
         }
 
         els.timeDisplay.textContent = TimerEngine.formatTime(snap.remainingSeconds);
@@ -1296,13 +1569,176 @@
       return {
         renderTimer,
         renderRoundsList,
-        renderSavedDropdown
+        renderSavedDropdown,
+        escapeHtml
       };
     })();
 
     /**
      * ============================================================================
-     * MÓDULO 6: UTILIDADES, NAVEGACIÓN Y REGISTRO PWA
+     * MÓDULO 7: CONTROLADOR DE CALENDARIO E HISTORIAL
+     * ============================================================================
+     */
+    const CalendarUI = (() => {
+      const now = new Date();
+      let viewYear = now.getFullYear();
+      let viewMonth = now.getMonth();
+      let selectedDateKey = HistoryStore.getTodayKey(now);
+
+      const els = {
+        monthLabel: document.getElementById('calendar-month-label'),
+        grid: document.getElementById('calendar-grid'),
+        selectedTitle: document.getElementById('selected-date-title'),
+        logsList: document.getElementById('day-logs-list'),
+        kpiSessions: document.getElementById('kpi-total-sessions'),
+        kpiMonthDays: document.getElementById('kpi-month-days'),
+        kpiMinutes: document.getElementById('kpi-total-minutes')
+      };
+
+      const MONTHS_ES = [
+        'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+        'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
+      ];
+
+      function formatDisplayDate(dateKey) {
+        const [y, m, d] = dateKey.split('-').map(Number);
+        return `${d} de ${MONTHS_ES[m - 1]} de ${y}`;
+      }
+
+      function renderKPIs() {
+        const allLogs = HistoryStore.getAllLogs();
+        els.kpiSessions.textContent = allLogs.length;
+
+        const currentMonthPrefix = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`;
+        const uniqueDaysInMonth = new Set(
+          allLogs.filter(l => l.dateKey.startsWith(currentMonthPrefix)).map(l => l.dateKey)
+        );
+        els.kpiMonthDays.textContent = uniqueDaysInMonth.size;
+
+        const totalSecs = allLogs.reduce((acc, item) => acc + (item.durationSeconds || 0), 0);
+        const mins = Math.round(totalSecs / 60);
+        els.kpiMinutes.textContent = `${mins} min`;
+      }
+
+      function renderCalendar() {
+        els.monthLabel.textContent = `${MONTHS_ES[viewMonth]} ${viewYear}`;
+        els.grid.innerHTML = '';
+
+        const allLogs = HistoryStore.getAllLogs();
+        const workoutDates = new Set(allLogs.map(l => l.dateKey));
+        const todayKey = HistoryStore.getTodayKey();
+
+        // Primer día del mes (ajustado para que Lunes = 0 ... Domingo = 6)
+        const firstDayJS = new Date(viewYear, viewMonth, 1).getDay();
+        const startOffset = (firstDayJS + 6) % 7;
+        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+        for (let i = 0; i < startOffset; i++) {
+          const emptyCell = document.createElement('div');
+          emptyCell.className = 'cal-day empty';
+          els.grid.appendChild(emptyCell);
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dateKey = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cal-day';
+
+          const hasWorkout = workoutDates.has(dateKey);
+          if (hasWorkout) btn.classList.add('has-workout');
+          if (dateKey === todayKey) btn.classList.add('today');
+          if (dateKey === selectedDateKey) btn.classList.add('selected');
+
+          btn.innerHTML = `<span>${day}</span>${hasWorkout ? '<span class="cal-dot"></span>' : ''}`;
+          btn.addEventListener('click', () => {
+            selectedDateKey = dateKey;
+            renderCalendar();
+            renderDayLogs();
+          });
+
+          els.grid.appendChild(btn);
+        }
+      }
+
+      function renderDayLogs() {
+        els.selectedTitle.textContent = `Actividad: ${formatDisplayDate(selectedDateKey)}`;
+        const logs = HistoryStore.getLogsByDate(selectedDateKey);
+        els.logsList.innerHTML = '';
+
+        if (!logs.length) {
+          els.logsList.innerHTML = `
+            <div class="empty-state">
+              No hay entrenamientos registrados en esta fecha.<br>
+              Completa una rutina en el temporizador o usa "Registrar hoy".
+            </div>
+          `;
+          return;
+        }
+
+        logs.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'log-item';
+          card.innerHTML = `
+            <div class="log-info">
+              <h4>${UIController.escapeHtml(item.routineName)}</h4>
+              <div class="log-meta">
+                🕒 ${item.time} · 🔁 ${item.roundsCount} rondas · ⏱️ ${TimerEngine.formatTime(item.durationSeconds)}
+              </div>
+            </div>
+            <button class="btn btn-danger btn-sm" data-remove-log="${item.id}" title="Eliminar registro">✕</button>
+          `;
+          els.logsList.appendChild(card);
+        });
+      }
+
+      function refresh() {
+        renderKPIs();
+        renderCalendar();
+        renderDayLogs();
+      }
+
+      // Controles de navegación mensual
+      document.getElementById('btn-prev-month').addEventListener('click', () => {
+        viewMonth--;
+        if (viewMonth < 0) {
+          viewMonth = 11;
+          viewYear--;
+        }
+        refresh();
+      });
+
+      document.getElementById('btn-next-month').addEventListener('click', () => {
+        viewMonth++;
+        if (viewMonth > 11) {
+          viewMonth = 0;
+          viewYear++;
+        }
+        refresh();
+      });
+
+      // Registro manual en la fecha seleccionada
+      document.getElementById('btn-log-manual').addEventListener('click', () => {
+        const entry = HistoryStore.logCompletedWorkout(selectedDateKey);
+        refresh();
+        showToast(`✅ "${entry.routineName}" añadido al ${formatDisplayDate(selectedDateKey)}`);
+      });
+
+      // Eliminar registro individual
+      els.logsList.addEventListener('click', (e) => {
+        const id = e.target.dataset.removeLog;
+        if (!id) return;
+        HistoryStore.deleteLog(id);
+        refresh();
+        showToast('🗑️ Registro eliminado');
+      });
+
+      return { refresh };
+    })();
+
+    /**
+     * ============================================================================
+     * MÓDULO 8: UTILIDADES, NAVEGACIÓN Y REGISTRO PWA
      * ============================================================================
      */
     function showToast(msg) {
@@ -1320,6 +1756,9 @@
         document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
         btn.classList.add('active');
         document.getElementById(btn.dataset.tab).classList.add('active');
+        if (btn.dataset.tab === 'view-history') {
+          CalendarUI.refresh();
+        }
       });
     });
 
@@ -1351,6 +1790,10 @@
     document.getElementById('tpl-prep').addEventListener('change', (e) => {
       RoutineStore.setPrep(e.target.value);
       TimerEngine.reset();
+    });
+
+    document.getElementById('routine-name').addEventListener('input', (e) => {
+      RoutineStore.setName(e.target.value);
     });
 
     document.getElementById('rounds-list').addEventListener('input', (e) => {
@@ -1454,7 +1897,10 @@
       UIController.renderRoundsList();
       UIController.renderSavedDropdown();
       TimerEngine.reset();
+      CalendarUI.refresh();
     });
   </script>
 </body>
 </html>
+
+
